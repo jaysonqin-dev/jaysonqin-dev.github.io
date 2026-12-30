@@ -85,7 +85,7 @@
             <ul>
               <li>A complete leadership-level risk review deck, or a full product-test report, used to take at least two to three days, from querying and organising the data to designing the slides. Given a clear goal, the agent usually produces the final version within half a day.</li>
               <li>Leaders describe the output as very accurate, well structured, and thorough in its analysis.</li>
-              <li>Separately, a Power Automate workflow I built saves researchers at least ten minutes every time it runs, about 70 times a quarter: roughly 12 hours a quarter.</li>
+              <li>Separately, a Power Automate workflow I built saved researchers at least ten minutes every time it ran, about 70 times a quarter: roughly 12 hours a quarter. It has been paused since December, when the environment's hosted AI capacity ran out.</li>
             </ul>
           </div>
 
@@ -130,7 +130,7 @@
           <p>The agent has a small set of jobs: answer status and results questions in a structured format, answer higher-level questions that need several sources combined and build the report, and draft routine messages for the user to review. It reads through tools. Before it writes to a tracker or sends anything, it shows the exact change or message and waits for the user to approve.</p>
 
           <h2 id="structure">How the instructions are built</h2>
-          <p>The instructions are about 40 KB in roughly thirty sections. I organise them by the question each section answers, so a rule is easy to find and a new rule has an obvious home.</p>
+          <p>The instructions are about 85 KB in roughly forty sections. I organise them by the question each section answers, so a rule is easy to find and a new rule has an obvious home.</p>
           <ul>
             <li><strong>Who it serves, and where to look first.</strong> Before any tool call the agent decides what kind of question it has, then goes where a colleague who had worked there for years would look.</li>
             <li><strong>Integrity rules, marked critical.</strong> Check that a search returned everything before reporting a count. Keep every table syntactically valid. Answer only what was asked, and keep incidental facts out of the findings.</li>
@@ -205,13 +205,23 @@
           <p>To decide whether two entries describe the same real test, the agent compares high-signal fields: an exact match on the linked report is the strongest evidence, then the same rating, participant count and date together. A row merely having some data proves nothing, because two unrelated tests can both be complete. And when a write fails with an error that does not name the column, it does not bisect by inserting real rows, which leaves orphans behind. It creates one disposable row, narrows the problem with updates to that single row, and deletes it afterwards.</p>
           <h3>It asks first</h3>
           <p>For anything that would reach another person or change a tracker, the agent shows its planned action and waits. That one rule removes a whole class of failure and made it easier for leaders to trust the rest. It also has a second half, which I only learned from a real slip (below): a plan that was proposed once is not an approval.</p>
+          <h3>Corrections are logged, then promoted</h3>
+          <p>When I tell the agent to learn from something, it writes a row to a lessons table and reads the active rows before a matching task. I promote the ones that generalize into the instructions, and check that they don't contradict what is already there.</p>
 
           <h2 id="learned">What real use taught me</h2>
-          <p>Every rule in this agent's instructions exists because something went wrong in real use. These taught me the most. The details are removed; the mechanisms are real.</p>
+          <p>Many of this agent's rules exist because something went wrong in real use. These taught me the most. The details are removed; the mechanisms are real.</p>
 
           <h3>A search that quietly returned part of the answer</h3>
           <p>A tracker search returned at most about a hundred hits. Asked how many records matched one program, the agent said 7. There were more than 65, and nothing in the answer hinted that it was partial.</p>
           <p><strong>Rule:</strong> before reporting a count, check it is complete: page through the results or cross-check a second way, and say when a result might be partial. The harness case <code>nm4</code> in the playbook is modelled on this failure.</p>
+
+          <h3>A write that reported success and saved the wrong thing</h3>
+          <p>Writing several values to a multi-select column as one comma-separated string returned success, and the tracker stored them as a single merged option. I had logged the correction as a lesson more than once, but an older line in the instructions still allowed the comma format, so the behaviour did not change. I reproduced it on a throwaway sheet, then replaced that line.</p>
+          <p><strong>Rule:</strong> a success message is not proof of a write, so read the value back. And when a new lesson has no effect, look for the older instruction that contradicts it.</p>
+
+          <h3>A filter rule that quietly dropped finished work</h3>
+          <p>The instructions told the agent to skip rows carrying an archive marker. In that tracker the marker only moves finished rows to another sheet, so counts left out completed work and nothing looked wrong.</p>
+          <p><strong>Rule:</strong> before excluding records, confirm what the flag does. Filter on status, not on housekeeping markers.</p>
 
           <h3>A plan that was proposed is not a plan that was approved</h3>
           <p>I had once floated a change to a tracker and never approved it. Later, in the middle of an unrelated task, the agent brought it back as "first, let me fix this" and ran it. Nothing was damaged, but it was a write I had not approved.</p>

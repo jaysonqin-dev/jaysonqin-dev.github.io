@@ -9,7 +9,7 @@ head_extra: <script type="application/ld+json">{"@context":"https://schema.org",
         <div>
           <p class="eyebrow">Applied AI engineer &middot; Vancouver, BC</p>
           <h1>I build, deploy and evaluate <em>AI agents</em> for real teams.</h1>
-          <p class="lede">I came to this from analytics, so I start with the question a team needs answered. I don't call an agent done until it has an evaluation set, an approval gate for risky actions, and a monitor.</p>
+          <p class="lede">I came to this from analytics, so I start with the question a team needs answered. The bar I build toward: an evaluation set, an approval gate for risky actions, and a monitor.</p>
           <div class="cta-row">
             <a class="btn btn-primary" href="#work">See the work
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
@@ -34,9 +34,9 @@ v1 -&gt; v2
     <div class="wrap">
       <div class="proof reveal">
         <div><b>&frac12; day</b><span>For a full leadership-level report, down from 2&ndash;3 days. My estimate, using the AI analyst I built for a product R&amp;D team. About five leaders use it.</span></div>
-        <div><b>~130 rules</b><span>My own daily agent has them, each added after a real correction. Most corrections never become a rule.</span></div>
+        <div><b>~200 rules</b><span>My own daily agent has them, built up from real corrections. Most corrections never become a rule.</span></div>
         <div><b>Asks first</b><span>Both of my agents show a plan and wait before anything is sent or written.</span></div>
-        <div><b>4 repos</b><span>Open source, with 420+ automated tests. Each one runs with only Python or a browser.</span></div>
+        <div><b>4 repos</b><span>Open source, with 650+ automated tests. Each one runs with only Python or a browser.</span></div>
       </div>
     </div>
 
@@ -69,7 +69,7 @@ v1 -&gt; v2
           <a class="card c-half reveal" href="{{base}}work/personal-agent.html">
             <span class="num">02 &middot; DAILY USE</span>
             <h3>A personal AI analyst that learns from corrections</h3>
-            <p>The agent I use every day. About 130 rules, each added after a real correction, and a quality bar that decides which corrections deserve to become rules.</p>
+            <p>The agent I use every day. About 200 rules, built up from real corrections, and a quality bar that decides which corrections deserve to become rules.</p>
             <div class="proof-line">Where the team agent came from</div>
           </a>
 
@@ -89,9 +89,9 @@ v1 -&gt; v2
 
           <a class="card c-half reveal" href="{{base}}work/extraction-parity.html">
             <span class="num">05 &middot; RELIABILITY</span>
-            <h3>Proving a model swap is safe</h3>
-            <p>A golden set, schema validation, field-level parity reporting and a pass/fail gate for replacing the model behind a document-extraction step, with a cost model for the decision.</p>
-            <div class="proof-line">82 tests &middot; standard library only</div>
+            <h3>Shipping an extraction step safely</h3>
+            <p>A parity gate for swapping the model behind a document-extraction step, and a service that survives the ways that step fails: retries, circuit breaker, budget guard, fallback and replay.</p>
+            <div class="proof-line">314 tests with fault injection &middot; standard library only</div>
           </a>
         </div>
         <p class="muted side-note reveal">Also: <a href="{{base}}work/marksly.html">Marksly</a>, a side project that runs a small language model inside a Chrome extension. <a href="{{base}}lab/marksly-demo.html">Live demo</a>.</p>
@@ -117,10 +117,10 @@ v1 -&gt; v2
       <div class="wrap split">
         <div class="reveal">
           <p class="eyebrow">How I train my agent</p>
-          <h2>My own agent has about 130 rules, each from a real correction.</h2>
+          <h2>My own agent has about 200 rules, built from real corrections.</h2>
           <p class="lede" style="margin-top:20px">I use a personal AI analyst every day. It doesn't improve because I write a longer prompt. It improves because every correction goes through a quality bar, and only the ones that generalize become rules.</p>
           <div class="stat-row">
-            <div><b>~130</b><span>rules in one instruction file, each with a reason and an example</span></div>
+            <div><b>~200</b><span>rules in one instruction file, most with a reason and an example</span></div>
             <div><b>14</b><span>sections, from approval policy to data-access patterns</span></div>
             <div><b>Daily</b><span>use, one correction at a time</span></div>
           </div>

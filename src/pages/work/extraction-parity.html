@@ -1,14 +1,14 @@
 <!--
-title: Proving a model swap is safe | Jayson Qin
-description: Case study: an evaluation harness for replacing the model behind a document-extraction step. Golden set, schema validation, normalization, field-level parity with a mismatch taxonomy, per-class gating and a cost model.
+title: Shipping an extraction step safely | Jayson Qin
+description: Case study: a parity gate for replacing the model behind a document-extraction step, and a service with retries, circuit breaker, budget guard, fallback and replay, tested with fault injection.
 path: work/extraction-parity.html
 nav: work
 -->
     <div class="wrap">
       <section class="case-hero">
-        <p class="crumb"><a href="{{base}}index.html#work">Work</a> / Model-swap parity</p>
-        <h1>Proving a model swap is safe.</h1>
-        <p class="lede">A pipeline extracts structured fields from documents with an LLM step. The step is being replaced with something cheaper. Is the new one safe to ship? This answers it with evidence instead of a few eyeballed samples.</p>
+        <p class="crumb"><a href="{{base}}index.html#work">Work</a> / Extraction step</p>
+        <h1>Shipping an extraction step safely.</h1>
+        <p class="lede">A pipeline extracts structured fields from documents with an LLM step. Two questions decide whether it can be trusted: is a cheaper replacement safe to ship, and what happens when the step fails?</p>
         <div class="link-row">
           <a class="btn btn-primary" href="https://github.com/jaysonqin-dev/extraction-agent-demo" rel="noopener">Source on GitHub</a>
         </div>
@@ -16,7 +16,7 @@ nav: work
           <div><dt>Role</dt><dd>Sole author</dd></div>
           <div><dt>Stack</dt><dd>Python 3.9, standard library only</dd></div>
           <div><dt>Data</dt><dd>12 synthetic documents, golden records, two candidate fixtures</dd></div>
-          <div><dt>Tests</dt><dd>82</dd></div>
+          <div><dt>Tests</dt><dd>314: 82 for the gate, 232 for the service</dd></div>
         </dl>
       </section>
 
@@ -28,6 +28,7 @@ nav: work
             <li><a href="#method">Method</a></li>
             <li><a href="#result">Result</a></li>
             <li><a href="#class">Why a gate per class</a></li>
+            <li><a href="#service">From check to service</a></li>
             <li><a href="#limits">Limits</a></li>
           </ol>
         </nav>
@@ -35,6 +36,7 @@ nav: work
         <article class="prose">
           <h2 id="origin">Where it came from</h2>
           <p>In a real automation, a document-extraction step ran on a metered prompt builder. I replaced it with a general agent runtime that costs less per run. The new step produced the same output on the test I ran, which is not the same as knowing it would on every document. This repository is the version of that check I would want next time: repeatable, and strict where it should be.</p>
+          <p>Then, in December, the pipeline stopped: the environment's hosted AI capacity ran out, runs failed, and the documents waited, marked as errors, for someone to resubmit them. A cheaper step still draws on a shared pool.</p>
           <p>The documents here are synthetic, and the candidate outputs are hand-written fixtures standing in for model output. No live model is called.</p>
 
           <h2 id="method">Method</h2>
@@ -62,6 +64,16 @@ nav: work
           <h2 id="class">Why a gate per class</h2>
           <p>The rule-based baseline scores 0.977 overall and still fails the gate, because it is wrong on a numeric field and an identity field. An overall number averages a wrong recommendation into 131 right cells. In a pipeline that feeds decisions, one wrong rating or date matters more than a slightly paraphrased finding, so the gate has a strict floor for identity, categorical and numeric fields and a looser one for narrative text.</p>
 
+          <h2 id="service">From check to service</h2>
+          <p>A passing gate does not say what happens on a bad day. The repository also wraps the step in a small HTTP service that shows the reliability patterns it needs, each tested by injecting the fault offline:</p>
+          <ul>
+            <li><strong>Retries with backoff and jitter</strong> for transport errors only. Retrying a bad key or invalid output would repeat the mistake and spend money doing it.</li>
+            <li><strong>A circuit breaker and a fallback chain</strong>, so a failing backend is not hammered.</li>
+            <li><strong>A budget guard</strong> with token and spend caps. A used-up monthly AI allowance is on the service's list of failures to handle; this service is a separate demo, not the pipeline that stopped.</li>
+            <li><strong>Idempotent job states, a dead-letter table and batched replay</strong>, so a failed document is stored with its stage, error and request id, and re-running it is a deliberate step.</li>
+          </ul>
+          <p>One field note from moving a step between platforms: in my test, a PDF read through a file connector reached the agent as unreadable text, so I would hand the model step the file itself.</p>
+
           <h2 id="limits">Limits</h2>
           <div class="callout limits">
             <b class="k">Honest limits</b>
@@ -70,6 +82,7 @@ nav: work
               <li>The baseline was written against the same 12 documents it is scored on, so its 0.977 is optimistic.</li>
               <li>A live model varies from run to run. The next step is to run each document several times and report agreement; this repository does not do that yet.</li>
               <li>The thresholds are illustrative. Real ones come from the cost of each error type.</li>
+              <li>The service has never called a live model. Its mock backend is the rule-based baseline, and nothing here says how it behaves under real load.</li>
             </ul>
           </div>
           <div class="next">
